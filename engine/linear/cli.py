@@ -274,6 +274,11 @@ def cmd_issues_list(args, env, post=graphql):
         f["assignee"] = {"id": {"eq": uid}}
     nodes = _issue_nodes(f, env, post=post, limit=getattr(args, "limit", None))
     issues = [_shape_issue(n, env) for n in nodes]
+    # The list includes everyone in the project. Detail reads require the
+    # configured assignee, including when a task is currently unassigned.
+    assignee = env.get("LINEAR_ASSIGNEE_ID")
+    for issue, node in zip(issues, nodes):
+        issue["can_get"] = bool(assignee and (node.get("assignee") or {}).get("id") == assignee)
     fields = _field_names(getattr(args, "fields", None))
     if fields:
         # Keys an issue lacks (no assignee, no cycle) are skipped, not errors.

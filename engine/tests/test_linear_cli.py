@@ -125,6 +125,15 @@ class TestReadVerbs(unittest.TestCase):
         self.assertEqual(f["project"]["id"]["eq"], "proj-1")
         self.assertEqual(f["labels"]["name"]["eq"], "agent:build")
 
+    def test_issues_list_marks_detail_access_without_hiding_other_issues(self):
+        nodes = [{"assignee": a} for a in ({"id": "user-1"}, {"id": "user-2"}, None)]
+        cap = {"response": {"issues": {"nodes": nodes}}}
+        args = types.SimpleNamespace(fields="can_get")
+        self.assertEqual(cli.cmd_issues_list(args, ENV, post=fake_post(cap)),
+                         [{"can_get": True}, {"can_get": False}, {"can_get": False}])
+        env = dict(ENV, LINEAR_ASSIGNEE_ID="")
+        self.assertFalse(any(i["can_get"] for i in cli.cmd_issues_list(args, env, post=fake_post(cap))))
+
     def test_issues_list_assignee_me_uses_env(self):
         cap = {"response": {"issues": {"nodes": []}}}
         args = types.SimpleNamespace(label=None, state=None, assignee="me")
