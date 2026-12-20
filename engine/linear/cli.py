@@ -545,7 +545,8 @@ def _assert_in_scope(issue_id, env, post):
     if (n.get("project") or {}).get("id") != env.get("LINEAR_PROJECT_ID"):
         raise LinearError(f"issue {issue_id} is outside the configured project")
     if (n.get("assignee") or {}).get("id") != env.get("LINEAR_ASSIGNEE_ID"):
-        raise LinearError(f"issue {issue_id} is outside the configured assignee")
+        raise LinearError(f"issue {issue_id} is outside the configured assignee"
+                          " (issues-list marks such issues can_get: false)")
 
 
 _ISSUE_GET_LABELS_Q = "query($id: String!){ issue(id:$id){ labels{ nodes{ id name } } } }"
